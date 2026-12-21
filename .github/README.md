@@ -33,6 +33,8 @@ The first `pull 2b` reads about **1.19 GB** through `index.noshi.cc` and writes 
 
 ![BAWK showing verified Litecoin fragments and an estimated time remaining](../recording/BAWK-pull.png)
 
+[See the retry countdown and repair test](../PREVIEW.md#retry-and-repair-test).
+
 The pinned, unsigned index describes 3,000 data fragments and 48 repairs. Up to two missing or damaged fragments can be recovered per group of 128 when enough repair data is available. A matching hash checks file contents. Independent inclusion checks require a separate Litecoin index.
 
 ## Privacy
@@ -47,4 +49,4 @@ During a pull, the gateway sees your IP address and the files requested. To skip
 
 [CLI reference](../API.md) · [Architecture](../DESIGN.md) · [Test results](../QA.md) · [Glyph artwork](../glyph/projects/README.md)
 
-Original CLI code is available under the [MIT license](../LICENSE). Models, artwork, recordings and [third-party code](../notices/) retain their respective terms.
+Original CLI code is available under the [MIT license](../LICENSE). Models, artwork, recordings and [third-party code](../THIRD-PARTY-NOTICES.md) retain their respective terms.

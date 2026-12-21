@@ -10,6 +10,12 @@ The 40-second asciicast starts after a fresh pull from Litecoin. It includes sta
 
 Use an asciicast v2 player with resize support for `recording/BAWK-2B.cast`. The initial terminal is 80 × 27, the compact view 54 × 21 and the expanded view 88 × 30.
 
+## Retry and repair test
+
+![BAWK waiting two seconds before retrying a request after an HTTP 429](recording/BAWK-retry.png)
+
+This controlled test used the published 0.2.0 loader with archived Litecoin bodies and simulated server responses. It resumed from 149 verified frames. A rate limit requested a three-second pause. BAWK counted down, retried once and restored two missing fragments using both repair pieces from the final group. The complete 1,274,396,256-byte model matched the pinned SHA-256 and answered a local prompt.
+
 ## Earlier Flight and Flock session
 
 [Watch the actual 44-second run](recording/BAWK-live.mp4) · [Replay the terminal bytes](recording/BAWK-live.cast) · [Quick start](README.md) · [Verification](QA.md)
