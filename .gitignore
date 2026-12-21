@@ -3,9 +3,16 @@ native/bin/
 native/build/
 dist/
 recording/work/
+/models/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 *.gguf
 *.part
 *.zip
 *.mp4
+!/recording/BAWK-live.mp4
 *.tgz
 .DS_Store

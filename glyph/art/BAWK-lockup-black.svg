@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 40" width="3648" height="960" role="img" aria-label="BAWK lockup">
+<rect x="0" y="0" width="152" height="40" fill="#000000"/>
+<path id="layer-1-egg" fill="#ffefd1" fill-rule="evenodd" d="M15 13L25 13L30 19L35 26L31 28L29 34L12 34L9 28L5 26L10 19ZM44 8L60 8L64 12L64 17L61 20L64 23L64 28L60 32L44 32ZM50 13L50 18L57 18L58 17L58 14L57 13ZM50 27L57 27L58 26L58 23L57 22L50 22Z"/>
+<path id="layer-2-egg" fill="#ffefd1" fill-rule="evenodd" d="M74 8L82 8L90 32L83 32L81.5 27.5L74.5 27.5L73 32L66 32ZM75 23L81 23L78 14Z"/>
+<path id="layer-2-red" fill="#db2419" fill-rule="evenodd" d="M17 8L20 6L23 9L23 13L17 13Z"/>
+<path id="layer-3-black" fill="#000000" fill-rule="evenodd" d="M12 20L17 20L17 22L12 22ZM28 22L23 22L23 20L28 20Z"/>
+<path id="layer-3-egg" fill="#ffefd1" fill-rule="evenodd" d="M86 8L93 8L96 24L100.5 8L107.5 8L112 24L115 8L122 8L116 32L108 32L104 18L100 32L92 32Z"/>
+<path id="layer-4-egg" fill="#ffefd1" fill-rule="evenodd" d="M124 8L130 8L130 18L140 8L148 8L136 19.5L148 32L140 32L131.5 23.5L130 25L130 32L124 32Z"/>
+<path id="layer-4-orange" fill="#f39122" fill-rule="evenodd" d="M16 24L20 21L24 24L20 27Z"/>
+</svg>

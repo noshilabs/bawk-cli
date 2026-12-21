@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.bin binary
+*.gz binary
+*.mp4 binary
+*.png binary
+*.woff2 binary
+*.otf binary
+*.ans binary
+glyph/projects/placements.csv -text whitespace=cr-at-eol
+vendor/** linguist-vendored
+src/mark.mjs linguist-generated
