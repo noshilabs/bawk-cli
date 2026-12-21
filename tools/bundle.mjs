@@ -1,6 +1,13 @@
 // The archive builder consumes only this allowlisted tree. No runtime npm install.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, existsSync, readFileSync, writeFileSync, chmodSync, copyFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  chmodSync,
+  copyFileSync,
+} from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
@@ -15,7 +22,10 @@ const build = (args, opts) =>
     ? execFileSync(process.execPath, [wasm, ...args], opts)
     : execFileSync('esbuild', args, opts)
 assert.equal(build(['--version'], { encoding: 'utf8' }).trim(), pkg.devDependencies['esbuild-wasm'])
-assert.equal(JSON.parse(readFileSync('node_modules/tui/package.json')).version, pkg.devDependencies.tui)
+assert.equal(
+  JSON.parse(readFileSync('node_modules/tui/package.json')).version,
+  pkg.devDependencies.tui,
+)
 const core = 'dist/core/'
 function copy(path) {
   mkdirSync(dirname(core + path), { recursive: true })
@@ -36,6 +46,9 @@ for (const file of [
   'notices/tui.txt',
   'notices/llama.cpp.txt',
   'notices/flock.txt',
+  'notices/qwen-2b.txt',
+  'vendor/2b/index.bin',
+  'LICENSE',
   'README.md',
   'SHARING.md',
   'API.md',
@@ -65,12 +78,27 @@ for (const name of ['main', 'network']) {
     const deps = outputs[out].imports.map((m) => m.path)
     assert(!deps.some((m) => /^node:(http|https|dns|net|dgram|tls|http2)$/.test(m)))
     assert(!Object.keys(inputs).some((m) => /\/(network|download)\.mjs|\/agent\/serve\.js/.test(m)))
-    assert(Object.keys(inputs).some((m) => m.includes('tui/dist/app/app')))
+    assert(Object.keys(inputs).some((m) => m.includes('vendor/tui.mjs')))
     chmodSync(out, 0o755)
-  } else assert(!Object.keys(inputs).some((m) => /tui\/|models\.mjs|terminal\.mjs|main\.mjs/.test(m)))
+  } else
+    assert(!Object.keys(inputs).some((m) => /tui\/|models\.mjs|terminal\.mjs|main\.mjs/.test(m)))
 }
-const { name, version, type, bin, private: isPrivate, description, engines } = pkg
+const {
+  name,
+  version,
+  type,
+  bin,
+  private: isPrivate,
+  description,
+  engines,
+  license,
+  repository,
+} = pkg
 writeFileSync(
   core + 'package.json',
-  JSON.stringify({ name, version, type, bin, private: isPrivate, description, engines }, null, 2) + '\n',
+  JSON.stringify(
+    { name, version, type, bin, private: isPrivate, description, engines, license, repository },
+    null,
+    2,
+  ) + '\n',
 )

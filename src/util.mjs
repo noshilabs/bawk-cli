@@ -1,4 +1,4 @@
-import { Failure } from './store.mjs'
+import { Failure, title } from './store.mjs'
 
 export function abortOnSignal() {
   const controller = new AbortController()
@@ -25,20 +25,13 @@ export function fail(error, json, signal) {
     if (err.details) {
       const { expected, observed } = err.details
       console.error('Expected   ' + expected.bytes + ' bytes   ' + expected.sha256)
-      console.error('Observed   ' + observed.bytes + ' bytes   ' + (observed.sha256 ?? 'size mismatch'))
+      console.error(
+        'Observed   ' + observed.bytes + ' bytes   ' + (observed.sha256 ?? 'size mismatch'),
+      )
     }
   }
 }
-export function progressPrinter(json) {
-  let last = ''
-  return (label, ratio) => {
-    if (json || !process.stderr.isTTY) return
-    const msg = label + '   ' + Math.min(100, Math.floor(ratio * 100)) + '%'
-    if (last !== msg) process.stderr.write('\r' + msg.padEnd(42) + (ratio >= 1 ? '\n' : ''))
-    last = msg
-  }
-}
-export function completion(action, json) {
-  if (json) console.log(JSON.stringify({ model: 'flock-ltc-1', result: action }))
-  else console.log('Flock · ' + action)
+export function completion(action, json, model) {
+  if (json) console.log(JSON.stringify({ model: model.id, result: action }))
+  else console.log(title(model) + ' · ' + action)
 }

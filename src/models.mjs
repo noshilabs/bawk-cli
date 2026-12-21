@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { decode } from '../vendor/flight/runtime.mjs'
-import { asset, checked, flight, Failure, title, stat } from './store.mjs'
+import { asset, checked, flight, qwen, Failure, title, stat } from './store.mjs'
 
 // Keep incomplete VT control strings hidden across token boundaries.
 export function textFilter() {
@@ -45,7 +45,7 @@ function flightEngine(bytes, inspect) {
       q = question(q)
       const n = words(q)
       if (!n || n > 31)
-        throw new Failure('Flight takes 1–31 short English words. Try Flock for longer questions.', 2)
+        throw new Failure('Flight takes 1–31 short English words. Try 2B for longer questions.', 2)
       const last = history.at(-1)?.q || ''
       const previous = words(last) + n + 1 <= 31 ? last : ''
       const start = performance.now()
@@ -63,10 +63,16 @@ function flightEngine(bytes, inspect) {
     },
   }
 }
-export function template(history, q) {
+export function template(history, q, model) {
   const fmt = (role, text) =>
     '<|im_start|>' + role + '\n' + text.replace(/<(?=\||\/?think>)/gi, '＜') + '<|im_end|>\n'
   return (
+    (model === qwen
+      ? fmt(
+          'system',
+          'You are Qwen3.5 2B Heretic running locally in BAWK CLI. You have no internet, clock or sensors. Be concise. Follow the requested format. Leave out unsupported details.',
+        )
+      : '') +
     history.map(({ q, text }) => fmt('user', q) + fmt('assistant', text)).join('') +
     fmt('user', q) +
     '<|im_start|>assistant\n<think>\n\n</think>\n\n'
@@ -79,7 +85,7 @@ function candidate(line) {
   const token = clean(Buffer.from(hex, 'hex').toString('utf8'))
   return { id: Number(id), prob, token }
 }
-async function startFlock(file, signal, inspect) {
+async function startGGUF(model, file, signal, inspect) {
   const native = asset(
     'native/bin/' +
       process.platform +
@@ -90,7 +96,11 @@ async function startFlock(file, signal, inspect) {
   )
   const portable = process.env.BAWK_ENGINE === 'wasm' || !stat(native)?.isFile()
   if (portable && !WebAssembly.Suspending)
-    throw new Failure('The portable Flock engine needs Node.js 24 with WebAssembly JSPI.', 3, 'runtime')
+    throw new Failure(
+      'The portable GGUF engine needs Node.js 24 with WebAssembly JSPI.',
+      3,
+      'runtime',
+    )
   if (portable && !stat(asset('vendor/flock/worker.cjs'))?.isFile())
     throw new Failure('Install the BAWK package for this platform.', 3, 'runtime')
   const args = portable ? [asset('src/portable.mjs')] : []
@@ -112,14 +122,19 @@ async function startFlock(file, signal, inspect) {
     if (next.done) throw broken()
     return next.value
   }
-  const timer = setTimeout(close, 30000)
+  const timer = setTimeout(close, model === qwen ? 120000 : 30000)
   signal?.addEventListener('abort', close, { once: true })
   try {
     signal?.throwIfAborted()
     if ((await read()) !== 'ready') throw broken()
   } catch {
     close()
-    throw new Failure('Flock requires the matching local llama.cpp runtime.', 3, 'runtime')
+    signal?.throwIfAborted()
+    throw new Failure(
+      title(model) + ' requires the matching local llama.cpp runtime.',
+      3,
+      'runtime',
+    )
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', close)
@@ -136,7 +151,7 @@ async function startFlock(file, signal, inspect) {
       try {
         for (;;) {
           if (proc.killed || proc.exitCode !== null) throw broken()
-          const prompt = template(pairs, q)
+          const prompt = template(pairs, q, model)
           proc.stdin.write(
             portable ? JSON.stringify(prompt) + '\n' : Buffer.byteLength(prompt) + '\n' + prompt,
           )
@@ -152,7 +167,10 @@ async function startFlock(file, signal, inspect) {
             const line = await read()
             if (line === 'long') {
               if (!pairs.length)
-                throw new Failure('Flock needs a shorter question to fit its 1,024-token context.', 2)
+                throw new Failure(
+                  title(model) + ' needs a shorter question to fit its 1,024-token context.',
+                  2,
+                )
               pairs.shift()
               break
             }
@@ -205,7 +223,7 @@ export async function load(model, progress = () => {}, signal, inspect = false) 
     signal?.throwIfAborted()
     progress('Loading ' + title(model), 1)
     if (model === flight) return flightEngine(await file.readFile(), inspect)
-    return await startFlock(file, signal, inspect)
+    return await startGGUF(model, file, signal, inspect)
   } finally {
     await file.close()
   }

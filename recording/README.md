@@ -1,4 +1,8 @@
-# Recording the interface
+# BAWK terminal recordings
+
+The [2B asciicast](BAWK-2B.cast) records the original public-gateway run after installation. The [terminal image](BAWK-2B.png) is a second take on the same Mac with the same GGUF rebuilt from local readback. [Download progress](BAWK-pull.png) comes from the actual public transfer. The short prompts are scripted. All model output and prediction probabilities come from the CLI.
+
+## Earlier Flight and Flock recording
 
 [Watch the demo](BAWK-live.mp4) · [Terminal replay](BAWK-live.cast)
 

@@ -1,7 +1,7 @@
 {
   "name": "@noshi/bawk",
-  "version": "0.1.0",
-  "description": "Private local terminal chat with BAWK Flight and Flock",
+  "version": "0.2.0",
+  "description": "Private local terminal chat with Qwen3.5 2B Heretic, Flock and Flight",
   "private": true,
   "type": "module",
   "bin": {
@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/main.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "test:release": "node tools/mark.mjs --check && BAWK_TEST_FLOCK=1 node --test --test-concurrency=1 tests/*.test.mjs && node check-catalog.mjs && node tools/check-worker.mjs && python3 -I tests/pty.py",
+    "test:release": "node tools/setup.mjs --check && node tools/tui.mjs --check && node tools/mark.mjs --check && BAWK_TEST_FLOCK=1 node --test --test-concurrency=1 tests/*.test.mjs && node check-catalog.mjs && node tools/check-worker.mjs && python3 -I tests/pty.py",
     "build": "node tools/bundle.mjs",
     "pack:portable": "node tools/bundle.mjs && python3 -I tools/package.py portable"
   },
@@ -20,5 +20,21 @@
   "devDependencies": {
     "esbuild-wasm": "0.25.6",
     "tui": "0.5.3"
-  }
+  },
+  "license": "MIT",
+  "repository": "github:noshilabs/bawk-cli",
+  "files": [
+    "src",
+    "vendor/flight",
+    "vendor/flock",
+    "vendor/2b/index.bin",
+    "vendor/tui.mjs",
+    "notices",
+    "catalog.json",
+    "bawk",
+    "README.md",
+    "API.md",
+    "SHARING.md",
+    "LICENSE"
+  ]
 }

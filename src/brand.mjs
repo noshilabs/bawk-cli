@@ -1,5 +1,5 @@
 // The first 20 columns contain the chicken. The rest is the BAWK wordmark.
-import { setCell, write } from 'tui'
+import { setCell, write } from '../vendor/tui.mjs'
 import { inks, rows } from './mark.mjs'
 export const base = '#101012'
 export function brand(frame, top, { busy = false, pulse = 1, motion = true } = {}) {

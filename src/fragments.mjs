@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
-import { Failure, flock, openRegular, stat } from './store.mjs'
+import { Failure, flock, qwen, openRegular, stat } from './store.mjs'
 import { install, writeAt } from './install.mjs'
 
 const weight = flock.weights,
@@ -49,7 +49,14 @@ export async function restore(file, read, progress, signal) {
   const pins = JSON.parse(digest(await read(index.pin, source.pinBytes), index.digest))
   check(pins.model === weight.sha256 && pins.pieces.length === source.dataPieces)
   const previous = (await file.stat()).size
-  let completed = 0
+  let completed = 0,
+    repaired = 0
+  const report = (stage) =>
+    progress(stage, completed / source.dataPieces, {
+      completed,
+      total: source.dataPieces,
+      repaired,
+    })
   async function recover(i) {
     signal?.throwIfAborted()
     if (previous >= i * width + partSize(i)) {
@@ -86,11 +93,17 @@ export async function restore(file, read, progress, signal) {
           4,
           'unavailable',
         )
-      progress('Recovering Flock', completed / source.dataPieces)
+      report('Reading Litecoin')
     }
     if (!absent.length) continue
+    report('Repairing fragment')
     const [missing] = absent
-    const parity = unpack(await read(index.repairs[group], width + 72), group, pins.repair[group], true)
+    const parity = unpack(
+      await read(index.repairs[group], width + 72),
+      group,
+      pins.repair[group],
+      true,
+    )
     for (let i = start; i < end; i++) {
       if (i === missing) continue
       const block = await readSlot(file, i)
@@ -99,18 +112,24 @@ export async function restore(file, read, progress, signal) {
     }
     const recovered = digest(parity.subarray(0, partSize(missing)), pins.pieces[missing])
     await writeAt(file, recovered, missing * width)
-    progress('Recovering Flock', ++completed / source.dataPieces)
+    completed++
+    repaired++
+    report('Repaired fragment')
   }
 }
 
 export function localReader(dir) {
-  return async (id, bytes) => {
+  return async (id, bytes, bird, hash) => {
     check(/^[0-9a-f]{64}i\d+$/.test(id))
-    const path = join(dir, id)
+    let path = join(dir, id)
+    if (hash && /^[a-f0-9]{64}$/.test(hash) && !stat(path)) path = join(dir, hash)
     if (!stat(path)) throw new Failure('A required release file is missing.', 4, 'unavailable')
     const input = await openRegular(path)
     try {
-      check((await input.stat()).size === bytes)
+      if ((await input.stat()).size !== bytes) {
+        if (hash) throw new Failure('Damaged 2B fragment.', 5, 'damaged')
+        check(false)
+      }
       const buf = Buffer.allocUnsafe(bytes)
       check((await input.read(buf, 0, bytes, 0)).bytesRead === bytes)
       return buf
@@ -119,8 +138,10 @@ export function localReader(dir) {
     }
   }
 }
-export const importReadback = (dir, opts) =>
-  install((out, progress, signal) => restore(out, localReader(dir), progress, signal), {
+export async function importReadback(dir, opts) {
+  const decode = opts.model === qwen ? (await import('./restore-2b.mjs')).restore2b : restore
+  return install((out, progress, signal) => decode(out, localReader(dir), progress, signal), {
     ...opts,
     resume: false,
   })
+}

@@ -23,18 +23,32 @@ export class Failure extends Error {
     this.details = details
   }
 }
-export const releases = ['flight', 'flock'].map((alias) => catalog.models.find((m) => m.alias === alias))
-export const [flight, flock] = releases
+export const releases = ['2b', 'flight', 'flock'].map((alias) =>
+  catalog.models.find((m) => m.alias === alias),
+)
+export const [qwen, flight, flock] = releases
+export const override = (m) => (m === qwen ? 'BAWK_2B_FILE' : 'BAWK_FLOCK_FILE')
+// Prefer an installed 2B release. A damaged or explicitly configured file fails closed.
+export function preferred() {
+  const m = lookup(catalog.preferredIfInstalled)
+  return location(m).storage === 'missing' ? flight : m
+}
 export function lookup(name = catalog.default) {
   const found = releases.find((m) => m.alias === name || m.id === name)
-  if (!found) throw new Failure('Choose flight or flock.', 2)
+  if (!found) throw new Failure('Choose 2b, flight or flock.', 2)
   return found
 }
-export const title = (m) => (m.alias === 'flight' ? 'Flight' : 'Flock')
+export const title = (m) =>
+  m.alias === '2b' ? 'Qwen 2B' : m.alias === 'flight' ? 'Flight' : 'Flock'
 export const chain = (m) => (m.alias === 'flight' ? 'Dogecoin' : 'Litecoin')
 export const description = (m) =>
-  m.alias === 'flight' ? '420,690 parameters' : 'Qwen3 0.6B Heretic · Q4_K_M'
-export const size = (m) => (m.alias === 'flight' ? '299 KB' : '397 MB')
+  m.alias === '2b'
+    ? 'Qwen3.5 2B Heretic · Q4_K_M'
+    : m.alias === 'flight'
+      ? '420,690 parameters'
+      : 'Qwen3 0.6B Heretic · Q4_K_M'
+export const size = (m) =>
+  m.alias === '2b' ? '1.27 GB' : m.alias === 'flight' ? '299 KB' : '397 MB'
 
 export function dataDir() {
   const { BAWK_HOME, LOCALAPPDATA, XDG_DATA_HOME } = process.env
@@ -42,7 +56,8 @@ export function dataDir() {
     if (!isAbsolute(BAWK_HOME)) throw new Failure('Use an absolute directory for BAWK_HOME.', 2)
     return resolve(BAWK_HOME)
   }
-  if (process.platform === 'darwin') return join(homedir(), 'Library', 'Application Support', 'BAWK')
+  if (process.platform === 'darwin')
+    return join(homedir(), 'Library', 'Application Support', 'BAWK')
   if (process.platform === 'win32')
     return join(LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'BAWK')
   return join(
@@ -50,7 +65,7 @@ export function dataDir() {
     'bawk',
   )
 }
-export const managed = () => join(dataDir(), flock.weights.sha256 + '.gguf')
+export const managed = (m = flock) => join(dataDir(), m.weights.sha256 + '.gguf')
 export function stat(path) {
   try {
     return lstatSync(path, { throwIfNoEntry: false })
@@ -68,12 +83,12 @@ export function safeDir() {
 }
 export function location(model) {
   if (model === flight) return { path: asset('vendor/flight/BAWK-420690.bin'), storage: 'bundled' }
-  if (process.env.BAWK_FLOCK_FILE)
-    return { path: resolve(process.env.BAWK_FLOCK_FILE), storage: 'external' }
-  if (safeDir() && stat(managed())) return { path: managed(), storage: 'managed' }
-  const file = asset('models/flock.gguf')
+  const external = process.env[override(model)]
+  if (external) return { path: resolve(external), storage: 'external' }
+  if (safeDir() && stat(managed(model))) return { path: managed(model), storage: 'managed' }
+  const file = asset('models/' + model.alias + '.gguf')
   if (stat(file)) return { path: file, storage: 'portable' }
-  return { path: managed(), storage: 'missing' }
+  return { path: managed(model), storage: 'missing' }
 }
 // The picker only probes metadata. Load and verify always read the complete file.
 export function status(model) {
@@ -90,7 +105,10 @@ export function status(model) {
 }
 export const noFollow = (constants.O_NOFOLLOW || 0) | (constants.O_NONBLOCK || 0)
 export function regular(s, privateFile = false) {
-  if (!s.isFile() || (privateFile && (s.nlink !== 1 || (process.getuid && s.uid !== process.getuid())))) {
+  if (
+    !s.isFile() ||
+    (privateFile && (s.nlink !== 1 || (process.getuid && s.uid !== process.getuid())))
+  ) {
     throw new Failure('Expected a regular file. Links and special files are unsupported.', 5)
   }
 }
@@ -113,10 +131,15 @@ export async function openRegular(path, privateFile = false, flags = constants.O
   }
 }
 export function mismatch(expected, bytes, sha256) {
-  return new Failure('The model file does not match the release. Check the local copy.', 5, 'integrity', {
-    expected: { bytes: expected.bytes, sha256: expected.sha256 },
-    observed: { bytes, sha256: sha256 ?? null },
-  })
+  return new Failure(
+    'The model file does not match the release. Check the local copy.',
+    5,
+    'integrity',
+    {
+      expected: { bytes: expected.bytes, sha256: expected.sha256 },
+      observed: { bytes, sha256: sha256 ?? null },
+    },
+  )
 }
 export async function measure(file, expected, progress = () => {}, signal) {
   const { size } = await file.stat()
@@ -141,8 +164,16 @@ export async function checked(model, progress, signal) {
   const { path, storage } = location(model)
   if (!stat(path)) {
     if (model === flight) throw new Failure('Flight is missing. Restore the BAWK package.', 3)
-    if (storage === 'external') throw new Failure('BAWK_FLOCK_FILE points to a missing file.', 3)
-    throw new Failure('Flock is missing. Run bawk pull flock or bawk import flock PATH.', 3)
+    if (storage === 'external') throw new Failure(override(model) + ' points to a missing file.', 3)
+    throw new Failure(
+      title(model) +
+        ' is missing. Run bawk pull ' +
+        model.alias +
+        ' or bawk import ' +
+        model.alias +
+        ' PATH.',
+      3,
+    )
   }
   const file = await openRegular(path, storage === 'managed')
   try {
@@ -153,8 +184,8 @@ export async function checked(model, progress, signal) {
     throw e
   }
 }
-export async function verify(model, signal) {
-  const { file, observed, storage } = await checked(model, undefined, signal)
+export async function verify(model, signal, progress) {
+  const { file, observed, storage } = await checked(model, progress, signal)
   await file.close()
   return { observed, storage }
 }

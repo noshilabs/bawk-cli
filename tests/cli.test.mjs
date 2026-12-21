@@ -85,7 +85,7 @@ test('a missing external file and a corrupt file stop before accepting a prompt'
   const items = JSON.parse(run(['models', '--json'], '', env).stdout)
   assert.deepEqual(
     items.map((r) => r.status),
-    ['bundled', 'missing'],
+    ['missing', 'bundled', 'missing'],
   )
   writeFileSync(path, canary)
   const bad = run(['verify', flock.id, '--json'], '', env)

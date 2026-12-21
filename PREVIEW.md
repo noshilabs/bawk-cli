@@ -1,4 +1,16 @@
-# BAWK terminal session
+# BAWK CLI in a real terminal
+
+[Replay the 2B session](recording/BAWK-2B.cast) · [User guide](README.md) · [Verification](PROOF.md)
+
+![A real local 2B answer in the CLI](recording/BAWK-2B.png)
+
+The 40-second asciicast starts after a fresh pull from Litecoin. It includes startup verification, the model picker, a short prompt, the reply, the token probabilities and model details. Only the keys were scripted. The original timings reflect a Mac running other rendering work. The separate image below shows an earlier point in the same model download.
+
+![Progress and time estimate for 1,968 of 3,000 fragments](recording/BAWK-pull.png)
+
+Use an asciicast v2 player with resize support for `recording/BAWK-2B.cast`. The initial terminal is 80 × 27, the compact view 54 × 21 and the expanded view 88 × 30.
+
+## Earlier Flight and Flock session
 
 [Watch the actual 44-second run](recording/BAWK-live.mp4) · [Replay the terminal bytes](recording/BAWK-live.cast) · [Quick start](README.md) · [Verification](QA.md)
 

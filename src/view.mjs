@@ -8,9 +8,9 @@ import {
   textRowOf,
   drawMeter,
   drawSparkline,
-} from 'tui'
+} from '../vendor/tui.mjs'
 import { brand, base } from './brand.mjs'
-import { releases, title, chain, description, size, status, flock } from './store.mjs'
+import { releases, title, chain, description, size, status, flight } from './store.mjs'
 
 const gold = '#ffc260',
   white = '#faf8f2',
@@ -36,7 +36,10 @@ export function suggestions({ editor, screen }) {
   return commands.filter(([cmd]) => cmd !== editor.value && cmd.startsWith(editor.value))
 }
 const elapsed = (ms) => (ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s')
-const rate = (r) => Math.round((1000 * r.tokens) / Math.max(1, r.ms)) + ' tok/s'
+const rate = (r) => {
+  const speed = (1000 * r.tokens) / Math.max(1, r.ms)
+  return (speed < 0.1 ? '<0.1' : speed < 10 ? speed.toFixed(1) : Math.round(speed)) + ' tok/s'
+}
 function transcript(turns, live, width, spin) {
   const log = []
   const add = (tag, text, color, kind, stats) => {
@@ -64,7 +67,9 @@ function transcript(turns, live, width, spin) {
     if (t.dropped)
       add(
         '',
-        t.dropped + (t.dropped === 1 ? ' earlier turn' : ' earlier turns') + ' outside model context',
+        t.dropped +
+          (t.dropped === 1 ? ' earlier turn' : ' earlier turns') +
+          ' outside model context',
         muted,
       )
   }
@@ -77,7 +82,9 @@ function details(model, last) {
     title(model) + ' · ' + chain(model) + ' mainnet · ' + size(model),
     description(model) + ' · CPU inference',
     '',
-    'Inscription  ' + model.source.inscription,
+    model.source.inscription
+      ? 'Inscription  ' + model.source.inscription
+      : 'Litecoin     3,000 data + 48 repair fragments',
     'SHA-256      ' + model.weights.sha256,
     '',
     '✓ Weights verified locally',
@@ -132,7 +139,8 @@ export function draw(frame, s) {
   const spin = motion ? spinner[Math.floor(frame.time / 83) % spinner.length] : '•'
   const live = job?.kind === 'generating' ? job : null,
     loading = job?.kind === 'loading'
-  const big = W >= 78 && H >= 23 && !mono && (screen !== 'chat' || (!turns.length && !live) || H >= 27)
+  const big =
+    W >= 78 && H >= 23 && !mono && (screen !== 'chat' || (!turns.length && !live) || H >= 27)
   const top = H >= 26 ? 1 : 0
   const pulse = (performance.now() - s.pulse) / 1000
   let wake = job ? 75 : undefined
@@ -228,12 +236,14 @@ export function draw(frame, s) {
         put(
           1,
           note,
-          span > 61 ? '✓ Chosen token   ·   Probabilities use the full vocabulary.' : '✓ Chosen token',
+          span > 61
+            ? '✓ Chosen token   ·   Probabilities use the full vocabulary.'
+            : '✓ Chosen token',
           muted,
         )
       put(1, foot, '← → step   esc back', body)
     } else if (screen === 'models') {
-      const tight = bottom - y <= 7
+      const tight = bottom - y < 2 * releases.length + 5
       releases.forEach((m, i) => {
         const hot = choice === i,
           row = y + (tight ? 1 + i : 2 + i * 2),
@@ -243,22 +253,23 @@ export function draw(frame, s) {
           put(1, row, '❯', gold, bg)
         }
         put(4, row, title(m) + (m === model ? ' ✓' : ''), hot ? gold : white, bg, true)
-        put(Math.max(13, Math.floor(span * 0.29)), row, chain(m), hot ? white : sub, bg)
+        put(Math.max(14, Math.floor(span * 0.29)), row, chain(m), hot ? white : sub, bg)
         if (span > 46) put(Math.floor(span * 0.59), row, size(m), hot ? white : sub, bg)
         right(row, status(m), hot ? gold : sub, bg)
       })
       const m = releases[choice],
         found = status(m)
-      const hint = y + (tight ? 3 : 6)
-      if (hint < bottom) put(4, hint, m === flock ? description(m) : 'Flight · 420,690 parameters', sub)
+      const hint = y + (tight ? 1 + releases.length : 2 + 2 * releases.length)
+      if (hint < bottom)
+        put(4, hint, m !== flight ? description(m) : 'Flight · 420,690 parameters', sub)
       const setup = found === 'Missing' || found === 'Invalid'
       let note = 'Switching starts a new chat.'
       if (setup)
         note =
-          m === flock
+          m !== flight
             ? found === 'Missing'
-              ? 'Run bawk pull flock'
-              : 'Check bawk verify flock'
+              ? 'Run bawk pull ' + m.alias
+              : 'Check bawk verify ' + m.alias
             : 'Restore the BAWK package.'
       if (hint + 1 < bottom) put(4, Math.min(hint + 2, bottom - 1), note, setup ? gold : muted)
       else if (setup) put(4, hint, note, gold)
@@ -301,8 +312,12 @@ export function draw(frame, s) {
       right(y, 'SHA-256  ' + m.weights.sha256.slice(0, 8) + '…' + m.weights.sha256.slice(-8))
     put(4, y + 1, description(m), sub)
     const row = Math.min(y + 3, bottom - 1)
-    meter(4, row, span - 13, job.fraction)
-    right(row, Math.floor(job.fraction * 100) + '%', body)
+    if (job.label.startsWith('Loading')) {
+      put(4, row, '✓ Weights verified locally', mint)
+    } else {
+      meter(4, row, span - 13, job.fraction)
+      right(row, Math.floor(job.fraction * 100) + '%', body)
+    }
     if (row + 2 < bottom) put(4, row + 2, 'esc to cancel', muted)
     rule(bottom)
     footer()
@@ -343,7 +358,7 @@ export function draw(frame, s) {
       put(
         4,
         y + 3,
-        model === flock
+        model !== flight
           ? 'Type / for commands.'
           : span > 61
             ? 'Up to 31 words per prompt. Try /model for longer chats.'
@@ -366,7 +381,8 @@ export function draw(frame, s) {
         const margin = Math.max((max - min) * 0.12, 0.1)
         put(span - 27, y, 'Token time', muted)
         drawSparkline(frame, { x: left + span - 15, y, columns: 14, rows: 1 }, times, {
-          min: Math.max(0, min - margin),
+          // Leave one block of height for the fastest sample.
+          min: min - 1.75 * margin,
           max: max + margin,
           style: { fg: '#c79f6a', bg: base },
         })

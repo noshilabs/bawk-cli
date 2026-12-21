@@ -1,13 +1,23 @@
-import { runApp, createMultilineEditing } from 'tui'
-import { releases, lookup, flock, Failure } from './store.mjs'
+import { runApp, createMultilineEditing } from '../vendor/tui.mjs'
+import { releases, lookup, flight, Failure } from './store.mjs'
 import { clean, load } from './models.mjs'
+import { tracking } from './progress.mjs'
 import { draw, suggestions } from './view.mjs'
 
 const blank = () => ({ value: '', cursor: 0, goal: -1 })
 export async function startSession(initial, { driver = runApp, open = load } = {}) {
-  let engine = await open(initial, undefined, undefined, true),
-    app,
-    timer
+  const boot = new AbortController()
+  const cancelBoot = () => boot.abort(new Failure('Cancelled.', 130))
+  process.on('SIGINT', cancelBoot)
+  process.on('SIGTERM', cancelBoot)
+  let engine
+  try {
+    engine = await tracking(false, initial, (p) => open(initial, p, boot.signal, true), true)
+  } finally {
+    process.off('SIGINT', cancelBoot)
+    process.off('SIGTERM', cancelBoot)
+  }
+  let app, timer
   const edit = createMultilineEditing()
   const state = {
     model: initial,
@@ -59,7 +69,8 @@ export async function startSession(initial, { driver = runApp, open = load } = {
     app.stop?.()
   }
   function report(e) {
-    state.notice = e instanceof Failure ? e.message : 'Local inference failed. Choose the model again.'
+    state.notice =
+      e instanceof Failure ? e.message : 'Local inference failed. Choose the model again.'
   }
   async function change(next, recover = false) {
     dismiss()
@@ -184,7 +195,7 @@ export async function startSession(initial, { driver = runApp, open = load } = {
     const { job, model } = state
     state.job = null
     job.abort.abort()
-    if (job.kind === 'generating' && model === flock) {
+    if (job.kind === 'generating' && model !== flight) {
       engine.close()
       engine = null
       void change(model, true)
@@ -286,7 +297,7 @@ export async function startSession(initial, { driver = runApp, open = load } = {
 }
 export async function chat(initial) {
   if (process.env.TERM === 'dumb')
-    throw new Failure('For this terminal, use bawk ask or bawk ask -m flock.', 2)
+    throw new Failure('For this terminal, use bawk ask or bawk ask -m 2b.', 2)
   const { app, dispose } = await startSession(initial)
   try {
     return await app.done()

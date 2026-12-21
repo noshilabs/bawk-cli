@@ -1,47 +1,50 @@
 # BAWK CLI
 
-Chat with models recovered from Dogecoin and Litecoin. BAWK runs them on your CPU and keeps the conversation in memory. No wallet, API key or inference server required.
+**Run Qwen3.5 2B Heretic from Litecoin in your terminal.** Recover the model once, then chat on your CPU, including offline. No wallet, account, API key or hosted inference service required for chat.
 
-[Get BAWK](https://github.com/noshilabs/bawk-cli/releases/latest) · [Watch a 44-second session](../PREVIEW.md) · [User guide](../README.md) · [Share over SSH](../SHARING.md)
+[Download v0.2.0](https://github.com/noshilabs/bawk-cli/releases/tag/v0.2.0) · [User guide](../README.md) · [SSH sharing](../SHARING.md) · [Model verification](../PROOF.md)
 
-![The BAWK terminal opens with the chicken, the Flight model and a local chat prompt](../recording/BAWK-startup.png)
+![The BAWK terminal with the chicken, Qwen3.5 2B Heretic and a real local answer](../recording/BAWK-2B.png)
 
-## Run from GitHub
+## Install over SSH
 
-Use macOS or Linux with Node.js 24+, npm and a GitHub SSH key with repository access.
+Use macOS or Linux with Git, Node.js 24+ with WebAssembly JSPI, and a GitHub SSH key. The tagged checkout includes the Vercel TUI runtime. Installation uses local files, needs no npm or sudo and leaves your shell profile unchanged.
 
 ```sh
-git clone git@github.com:noshilabs/bawk-cli.git
-cd bawk-cli
-npm ci --ignore-scripts
-./bawk
+git clone --depth 1 --branch v0.2.0 git@github.com:noshilabs/bawk-cli.git && ./bawk-cli/install.sh
 ```
 
-Ask **Who are you?** and type `/tokens` to see the other words Flight considered. Press Esc to return to chat. Use `/model` to switch, `/info` for model provenance and timing, or `/exit` to quit.
+For a public download without a GitHub key, use HTTPS.
 
-To preview just the header before installing dependencies, run `cat glyph/terminal/BAWK-lockup.ans` from the checkout. See the [editable drawings](../glyph/projects/README.md) for the chicken and lettering.
+```sh
+git clone --depth 1 --branch v0.2.0 https://github.com/noshilabs/bawk-cli.git && ./bawk-cli/install.sh
+```
 
-## Install a build
+## Chat with 2B
 
-Choose one archive from [Releases](https://github.com/noshilabs/bawk-cli/releases/latest). Verify its SHA-256 before opening it.
+```sh
+"$HOME/.local/bin/bawk" pull 2b
+"$HOME/.local/bin/bawk" chat 2b
+```
 
-| If you have | Download | Start |
-| --- | --- | --- |
-| macOS or Linux with Node.js 24+ | `share.zip` | In `BAWK-share` run `sh ./install.sh` then `"$HOME/.local/bin/bawk"` |
-| Apple silicon, macOS 13.5+ | `mac-arm64.zip` | Open **Open BAWK.command** inside the extracted folder |
-| Apple silicon, macOS 13.5+, both models offline | `mac-arm64-offline.zip` | Open the same launcher |
+If `~/.local/bin` is on your PATH, use `bawk`. Running it without arguments starts the installed 2B model or the small bundled Flight demo. In chat, use `/model` to switch, `/tokens` to inspect the last answer, `/info` for provenance and `/exit` to quit.
 
-Both Mac builds above include Node. The Mac releases have no Developer ID signature or Apple notarization. See the [installation guide](../README.md) for the lite and npm editions.
+The first `pull 2b` reads about **1.19 GB** through `index.noshi.cc` and writes one **1.27 GB** GGUF. Watch the fragment counter, progress bar and time estimate. Temporary failures retry automatically. Press Ctrl+C to pause, then repeat the command to resume. The CLI checks each saved frame and verifies the complete model before activating it.
 
-## Choose a model
+![BAWK showing verified Litecoin fragments and an estimated time remaining](../recording/BAWK-pull.png)
 
-- **Flight** comes with every build. This 299 KB Dogecoin model answers short prompts of up to 31 words.
-- **Flock** supports longer chats. Its 397 MB Litecoin weights are optional. From a checkout, exit chat and run `./bawk pull flock`, or use `./bawk import flock /path/to/bawk.gguf` for an existing file. Then run `./bawk chat flock`.
+The pinned, unsigned index describes 3,000 data fragments and 48 repairs. Up to two missing or damaged fragments can be recovered per group of 128 when enough repair data is available. A matching hash checks file contents. Independent inclusion checks require a separate Litecoin index.
 
-The optional pull contacts a download host, which can see your IP address and file requests. Inference stays local. BAWK writes no chat logs. Shell history and terminal recording can still capture what you type.
+## Privacy
 
-## Develop
+During a pull, the gateway sees your IP address and the files requested. To skip network access entirely, import the exact release with `bawk import 2b /path/to/model.gguf`. Chat runs locally and BAWK saves no transcript. Your terminal, shell history, swap and operating system can still retain data.
 
-Run `npm test` for the standard suite. With Python 3.10+ available, `npm run pack:portable` builds the portable package and sharing kit in `dist/`. The [build guide](../BUILD.md) covers the optional native runner, model fixtures and release tests.
+## Other ways to run
 
-[Commands](../API.md) · [Architecture](../DESIGN.md) · [Onchain verification](../PROOF.md) · [Test results](../QA.md) · [Third-party notices](../notices/)
+- Apple silicon users can download the standalone Mac build from [Releases](https://github.com/noshilabs/bawk-cli/releases/latest). It includes Node and the native llama.cpp runner. The archive has no Apple Developer ID signature or notarization.
+- `bawk chat flight` runs the bundled 299 KB Dogecoin model. `bawk pull flock` adds the optional 397 MB Qwen3 0.6B Heretic model.
+- Developers can run `npm ci --ignore-scripts` and `npm test` in a fresh checkout. See the [build guide](../BUILD.md) for optional integration tests.
+
+[CLI reference](../API.md) · [Architecture](../DESIGN.md) · [Test results](../QA.md) · [Glyph artwork](../glyph/projects/README.md)
+
+Original CLI code is available under the [MIT license](../LICENSE). Models, artwork, recordings and [third-party code](../notices/) retain their respective terms.

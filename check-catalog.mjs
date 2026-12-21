@@ -1,5 +1,6 @@
-// Offline check for the two entries in the shipped catalog.
+// Offline check for the three entries in the shipped catalog.
 // Run from this workspace with Node 24 and Python 3.10+. No network or writes.
+import { parseIndex } from './src/restore-2b.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -15,8 +16,17 @@ const catalog = JSON.parse(readFileSync(join(root, 'bawk-cli/catalog.json')))
 assert.equal(catalog.schema, 2)
 assert.equal(catalog.execution, 'local-only')
 assert.equal(catalog.default, 'flight')
-assert.equal(catalog.models.length, 2)
+assert.equal(catalog.models.length, 3)
 const entries = new Map(catalog.models.map((m) => [m.alias, m]))
+const two = entries.get('2b')
+assert.equal(two.chain, 'litecoin-mainnet')
+assert.equal(two.delivery, 'explicit-pull-or-import')
+assert.equal(catalog.preferredIfInstalled, '2b')
+const map = parseIndex(readFileSync(join(root, 'bawk-cli', two.source.index)))
+assert.equal(map.parts.length, 3048)
+assert.equal(map.frames.length, 152)
+assert.equal(map.packedHash, 'aa91a2c4ea3bfa76820440f3ce8f574858a7b2f339ded25f176b35cb2ea9fba1')
+console.log('Qwen3.5 2B · pinned index · 3,000 fragments + 48 repairs · 152 frames')
 const flock = entries.get('flock')
 const flight = entries.get('flight')
 assert.equal(flight.delivery, 'bundled')
@@ -93,7 +103,10 @@ const payload = html
 assert(payload)
 const bytes = unpack(payload[1], flight.weights.bytes)
 checkBytes(bytes, flight.weights)
-assert.deepEqual(Buffer.from(bytes), readFileSync(join(root, 'bawk-cli/vendor/flight/BAWK-420690.bin')))
+assert.deepEqual(
+  Buffer.from(bytes),
+  readFileSync(join(root, 'bawk-cli/vendor/flight/BAWK-420690.bin')),
+)
 assert.deepEqual(
   readFileSync(join(root, 'bawk-cli/vendor/flight/runtime.mjs')),
   readFileSync(join(root, 'research/dogecoin-llm/bawk/flight/engine/runtime.mjs')),

@@ -2,21 +2,23 @@
 import { constants } from 'node:fs'
 import { copyFile, link, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { flock, location, measure, openRegular, stat } from '../src/store.mjs'
+import { flight, lookup, location, measure, openRegular, stat } from '../src/store.mjs'
 
+const model = lookup(process.argv[2] ?? 'flock')
+if (model === flight || process.argv.length > 3) throw new Error('Choose 2b or flock.')
 const directory = resolve('dist/mirror/v1/weights')
-const target = join(directory, flock.weights.sha256)
+const target = join(directory, model.weights.sha256)
 async function verifyFile(path) {
   const file = await openRegular(path)
   try {
-    await measure(file, flock.weights)
+    await measure(file, model.weights)
   } finally {
     await file.close()
   }
 }
 await mkdir(directory, { recursive: true })
 if (!stat(target)) {
-  const { path } = location(flock)
+  const { path } = location(model)
   await verifyFile(path)
   const temp = await mkdtemp(join(directory, 'stage-'))
   try {
@@ -29,4 +31,4 @@ if (!stat(target)) {
   }
 }
 await verifyFile(target)
-console.log('Verified public object for /v1/weights/' + flock.weights.sha256)
+console.log('Verified public object for /v1/weights/' + model.weights.sha256)

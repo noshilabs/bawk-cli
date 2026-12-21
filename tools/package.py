@@ -30,6 +30,9 @@ common = [
     "README.md",
     "API.md",
     "SHARING.md",
+    "LICENSE",
+    "vendor/2b/index.bin",
+    "notices/qwen-2b.txt",
     "notices/flock.txt",
     "notices/tui.txt",
     "notices/llama.cpp.txt",
@@ -43,7 +46,7 @@ web = [
     "notices/wllama.txt",
 ]
 runner = "native/bin/darwin-arm64/flock"
-mac = ["bawk", "Open BAWK.command", "Install Flock.command", runner]
+mac = ["bawk", "Open BAWK.command", "Install Flock.command", "Install 2B.command", runner]
 
 
 def digest(file):
@@ -145,6 +148,12 @@ def source():
             "bawk",
             "Open BAWK.command",
             "Install Flock.command",
+            "Install 2B.command",
+            "install.sh",
+            "tools/runtime.sha256",
+            "vendor/2b/index.bin",
+            "vendor/tui.mjs",
+            "LICENSE",
             "package.json",
             "package-lock.json",
             ".npmrc",
@@ -169,6 +178,9 @@ def source():
             "native/flock.cpp",
             "vendor/flight/BAWK-420690.bin",
             "vendor/flight/runtime.mjs",
+            "recording/BAWK-2B.png",
+            "recording/BAWK-pull.png",
+            "recording/BAWK-2B.cast",
             "recording/BAWK-startup.png",
             "recording/BAWK-live.cast",
             "recording/BAWK-live.mp4",
@@ -182,6 +194,12 @@ def source():
         + web
     )
     for pattern in [
+        "glyph/projects/*.gdc",
+        "glyph/projects/*.otf",
+        "glyph/projects/*.csv",
+        "glyph/projects/*.md",
+        "glyph/terminal/*.ans",
+        "glyph/art/*.svg",
         "src/*.mjs",
         "tools/*.mjs",
         "tools/*.py",

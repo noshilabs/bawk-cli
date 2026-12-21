@@ -54,6 +54,18 @@ try {
       res.writeHead(200, { 'content-length': bytes })
       createReadStream(source, { end: 2097151 }).pipe(res, { end: false })
     } else if (requests.length === 2) {
+      res.writeHead(503, { 'retry-after': 1 })
+      res.end()
+    } else if (requests.length === 3) {
+      const start = +req.headers.range.match(/^bytes=(\d+)-$/)[1]
+      res.writeHead(206, {
+        'content-length': bytes - start,
+        'content-range': 'bytes ' + start + '-' + (bytes - 1) + '/' + bytes,
+      })
+      const partial = createReadStream(source, { start, end: start + 1048575 })
+      partial.pipe(res, { end: false })
+      partial.on('end', () => setTimeout(() => res.destroy(), 80))
+    } else if (requests.length === 4) {
       const start = Number(req.headers.range?.match(/^bytes=(\d+)-$/)?.[1])
       if (!Number.isSafeInteger(start)) {
         res.writeHead(400)
@@ -70,10 +82,12 @@ try {
       res.end()
     }
   })
-  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve))
+  await new Promise((resolve, reject) =>
+    server.once('error', reject).listen(0, '127.0.0.1', resolve),
+  )
   const url = 'https://127.0.0.1:' + server.address().port
   async function test(interrupt = false) {
-    const child = spawn(process.execPath, [asset('src/network.mjs'), 'json', url], {
+    const child = spawn(process.execPath, [asset('src/network.mjs'), 'json', 'flock', url], {
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { BAWK_HOME: dir, NODE_EXTRA_CA_CERTS: cert },
       timeout: 50000,
@@ -103,11 +117,13 @@ try {
   assert.equal(requests[1].headers.range, 'bytes=2097152-')
   assert.equal(statSync(path).size, bytes)
   assert.equal(JSON.parse((await test()).stdout).result, 'already installed')
-  assert.equal(requests.length, 2)
+  assert.equal(requests.length, 4)
+  assert.equal(requests[2].headers.range, 'bytes=2097152-')
+  assert.equal(requests[3].headers.range, 'bytes=3145728-')
   await rm(path)
   const refused = await test()
   assert.equal(JSON.parse(refused.stderr).error.code, 'redirect')
-  assert.equal(requests.length, 3)
+  assert.equal(requests.length, 5)
   for (const req of requests) {
     assert.equal(req.method, 'GET')
     assert.equal(req.url, '/v1/weights/' + sha256)
@@ -119,7 +135,7 @@ try {
     )
   }
   console.log(
-    'OK · localhost HTTPS · stopped at 2 MiB, resumed with Range, verified, reused without a request, refused a redirect',
+    'OK · localhost HTTPS · paused at 2 MiB, retried a 503 and a broken stream, resumed at 3 MiB with Range, verified, reused without a request, refused a redirect',
   )
 } finally {
   server?.closeAllConnections()

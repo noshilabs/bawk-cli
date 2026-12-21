@@ -1,4 +1,23 @@
-# BAWK 0.1.0 verification
+# BAWK 0.2.0 verification
+
+**21 December 2026** · Apple silicon, Node.js 24.23.0. [How to reproduce](BUILD.md) · [Recovery evidence](PROOF.md) · [2B session](PREVIEW.md)
+
+- The release suite passed 45 tests with both optional 2B fixtures and the Flock fixtures enabled. There were no skipped tests. The separate worker, catalog, Vercel TUI bundle, glyph and terminal checks also passed.
+- An empty store pulled all 3,000 public Litecoin data bodies through `index.noshi.cc`. Installation, re-verification and an inference session succeeded. A guarded repeat pull reused the local file. Offline import from the archived bodies produced exactly the same 1,274,396,256 bytes.
+- A fault-injection run recovered one absent and one corrupted fragment in each of 24 groups, including the short final group. It also revalidated and resumed after a damaged saved frame. A clean interrupted recovery stopped after 304 reads and completed after 2,697 additional reads. Three losses in one group failed closed.
+- Both native and portable Qwen3.5 2B inference passed under a network guard. Prompt input, model selection, cancellation, token inspection, terminal resize and monochrome output were exercised. Timings in the recordings reflect the workload during capture.
+- The retry tests used deterministic clocks and simulated response codes, timeouts, DNS, truncated streams, rate limiting and bad checksums. A loopback HTTPS test stopped at 2 MiB, automatically backed off after a 503, continued after a second dropped connection at 3 MiB, verified the complete Flock file, reused it with no request and rejected a redirect.
+- A fresh prefix with spaces installed from a checkout without a package registry. The installer verified the runtime allowlist and Flight, accepted an identical repeat and left conflicting executables and linked install directories alone.
+- With networking disabled, a non-root Ubuntu 24.04 ARM64 container ran 2B from both the source installer and the portable release on Node.js 24.24.0. It also exercised the Flight and Flock terminal screens. The standalone Mac build ran 2B with network access denied to chat and its native helper. The lite Mac build answered the same prompt with a system Node installation.
+- A clean offline npm prefix installed the portable archive with scripts disabled. OpenSSH clients transferred the portable and Mac archives to and from a test peer with temporary keys. Repeat installs succeeded. Altered files were rejected.
+
+The 2B index is unsigned. The checks establish byte equality against pinned release data. Chain inclusion and the integrity of a user's operating system require separate checks. The Windows code path has not been tested for this release.
+
+---
+
+# Archived verification for 0.1.0
+
+The measurements below apply only to the earlier version and its two models.
 
 **21 December 2026** · Tested on Apple M1 Pro, 16 GiB RAM, macOS 15.7.7, and Ubuntu 24.04 ARM64 in a local container. Standalone and Linux runtime checks used Node.js 24.24.0. [Build and test commands](BUILD.md) · [Original recovery evidence](PROOF.md) · [Watch the recording](recording/BAWK-live.mp4)
 

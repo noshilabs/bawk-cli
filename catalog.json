@@ -61,6 +61,40 @@
         "maxPriorQuestions": 1,
         "sampling": "greedy"
       }
+    },
+    {
+      "alias": "2b",
+      "id": "heretic-2b-ltc-1",
+      "name": "Qwen3.5 2B Heretic",
+      "delivery": "explicit-pull-or-import",
+      "chain": "litecoin-mainnet",
+      "source": {
+        "kind": "noshi-gguf-1",
+        "index": "vendor/2b/index.bin",
+        "signed": false,
+        "packedSha256": "aa91a2c4ea3bfa76820440f3ce8f574858a7b2f339ded25f176b35cb2ea9fba1",
+        "bytes": 218632,
+        "sha256": "879e9eff82156dff5e38e429e521710ac79bb314ff4a4de9ff8e2ad841ca12fe",
+        "dataPieces": 3000,
+        "repairPieces": 48,
+        "packedBytes": 1190688113
+      },
+      "weights": {
+        "name": "saidutta69/Qwen3.5-2B-heretic",
+        "format": "GGUF Q4_K_M",
+        "bytes": 1274396256,
+        "sha256": "50efac3c9f9e5984bde07c3f7b2831b10c77c7f4704d7f5ac460374ad7adf105"
+      },
+      "profile": {
+        "adapter": "llama.cpp",
+        "contextTokens": 1024,
+        "defaultReplyTokens": 128,
+        "maxReplyTokens": 128,
+        "maxPriorPairs": 8,
+        "portableAdapter": "wllama-4.0.0",
+        "sampling": "greedy"
+      }
     }
-  ]
+  ],
+  "preferredIfInstalled": "2b"
 }

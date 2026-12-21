@@ -105,7 +105,7 @@ test('mirror refuses incorrect ranges, response sizes and redirects before appen
         signal,
         () => response(code, h, Buffer.from([7])),
       ),
-      { code: 5 },
+      { code: code === 301 ? 4 : 5 },
     )
     assert.equal((await file.stat()).size, 42)
   }
