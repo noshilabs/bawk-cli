@@ -1,0 +1,10 @@
+{
+  "name": "bawk-recording-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xterm/addon-webgl": "0.19.0",
+    "@xterm/xterm": "6.0.0",
+    "playwright-core": "1.56.0"
+  }
+}

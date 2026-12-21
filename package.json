@@ -1,0 +1,24 @@
+{
+  "name": "@noshi/bawk",
+  "version": "0.1.0",
+  "description": "Private local terminal chat with BAWK Flight and Flock",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "bawk": "./src/main.mjs"
+  },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:release": "node tools/mark.mjs --check && BAWK_TEST_FLOCK=1 node --test --test-concurrency=1 tests/*.test.mjs && node check-catalog.mjs && node tools/check-worker.mjs && python3 -I tests/pty.py",
+    "build": "node tools/bundle.mjs",
+    "pack:portable": "node tools/bundle.mjs && python3 -I tools/package.py portable"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "esbuild-wasm": "0.25.6",
+    "tui": "0.5.3"
+  }
+}

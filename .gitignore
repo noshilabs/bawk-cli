@@ -1,0 +1,11 @@
+node_modules/
+native/bin/
+native/build/
+dist/
+recording/work/
+*.gguf
+*.part
+*.zip
+*.mp4
+*.tgz
+.DS_Store

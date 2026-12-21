@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+here=$(dirname "$(realpath "$0")")
+# Do not inherit Node launch hooks, coverage collectors or debug logs.
+unset NODE_OPTIONS NODE_DEBUG NODE_DEBUG_NATIVE NODE_V8_COVERAGE NODE_REDIRECT_WARNINGS NODE_COMPILE_CACHE
+if [ -x "$here/runtime/node" ]; then
+  runtime="$here/runtime/node"
+  # The standalone Mac distribution adds an OS sandbox. Only an explicit
+  # top-level pull can reach a public host. Import and remove need store writes.
+  command="${1:-}"
+  if [ "$command" = --json ]; then command="${2:-}"; fi
+  case "$command" in
+    pull) exec "$runtime" "$here/src/main.mjs" "$@" ;;
+    import|remove) profile='(version 1)(allow default)(deny network*)' ;;
+    *) profile='(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write-data (literal "/dev/null") (regex #"^/dev/tty"))' ;;
+  esac
+  exec /usr/bin/sandbox-exec -p "$profile" "$runtime" "$here/src/main.mjs" "$@"
+fi
+for runtime in /opt/homebrew/opt/node@24/bin/node /usr/local/opt/node@24/bin/node node; do
+  if command -v "$runtime" >/dev/null 2>&1; then
+    exec "$runtime" "$here/src/main.mjs" "$@"
+  fi
+done
+echo 'Install Node.js 24+ or use the standalone Mac package.' >&2
+exit 3

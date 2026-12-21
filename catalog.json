@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "execution": "local-only",
+  "default": "flight",
+  "models": [
+    {
+      "alias": "flock",
+      "id": "flock-ltc-1",
+      "name": "BAWK The Flock",
+      "delivery": "explicit-pull-or-import",
+      "chain": "litecoin-mainnet",
+      "source": {
+        "kind": "flock-manifest",
+        "inscription": "0339fac890b3390156039a5c24b619f52c2b7945b1b150658b62bfc905c7186ei0",
+        "bytes": 73667,
+        "sha256": "74f35d249fd5881f8dafb0e6c87dd0d13a2ea3133552347b9a3d1bd72709a0d4",
+        "dataPieces": 1000,
+        "repairPieces": 32,
+        "pinBytes": 76246
+      },
+      "weights": {
+        "name": "p-e-w/Qwen3-0.6B-heretic",
+        "format": "GGUF Q4_K_M",
+        "bytes": 396704640,
+        "sha256": "d0fa030c5a40e70304429e14e5bf8f7a5980f26663afd87bae451fa5afa0a5c4"
+      },
+      "profile": {
+        "adapter": "llama.cpp",
+        "contextTokens": 1024,
+        "defaultReplyTokens": 128,
+        "maxReplyTokens": 128,
+        "maxPriorPairs": 8,
+        "portableAdapter": "wllama-4.0.0",
+        "sampling": "greedy"
+      }
+    },
+    {
+      "alias": "flight",
+      "id": "flight-doge-1",
+      "name": "BAWK Flight",
+      "delivery": "bundled",
+      "chain": "dogecoin-mainnet",
+      "source": {
+        "kind": "flight-html-pack13",
+        "inscription": "22433f30ab7630a662ac0502513eec36b59eea8bbb7768efd5636f522dea4c8bi0",
+        "bytes": 561307,
+        "sha256": "c1db23daea59dd3dc37c6242aba5bbc92ad1a85962a17067cef131a9dc055257"
+      },
+      "weights": {
+        "name": "BAWK-Flight-420690",
+        "format": "bawk-2 5-bit",
+        "bytes": 298664,
+        "sha256": "34cd6e249b77583465daae7d68e9c300333a6ab95fcc65da69f9b51128288762"
+      },
+      "profile": {
+        "adapter": "flight-js",
+        "promptSlots": 32,
+        "maxInputWords": 31,
+        "defaultReplyTokens": 23,
+        "maxReplyTokens": 23,
+        "maxPriorQuestions": 1,
+        "sampling": "greedy"
+      }
+    }
+  ]
+}
