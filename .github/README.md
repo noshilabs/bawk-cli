@@ -2,9 +2,9 @@
 
 **Run Qwen3.5 2B Heretic from Litecoin in your terminal.** Recover the model once, then chat on your CPU, including offline. No wallet, account, API key or hosted inference service required for chat.
 
-[Download v0.2.0](https://github.com/noshilabs/bawk-cli/releases/tag/v0.2.0) · [User guide](../README.md) · [SSH sharing](../SHARING.md) · [Model verification](../PROOF.md)
+[Download v0.2.0](https://github.com/noshilabs/bawk-cli/releases/tag/v0.2.0) · [Terminal preview](../PREVIEW.md) · [User guide](../README.md) · [SSH sharing](../SHARING.md) · [Model verification](../PROOF.md)
 
-![The BAWK terminal with the chicken, Qwen3.5 2B Heretic and a real local answer](../recording/BAWK-2B.png)
+[![The BAWK terminal with the chicken, Qwen3.5 2B Heretic and a real local answer](https://raw.githubusercontent.com/noshilabs/bawk-cli/refs/heads/main/recording/BAWK-2B.png)](../recording/BAWK-2B.png)
 
 ## Install over SSH
 
@@ -31,7 +31,7 @@ If `~/.local/bin` is on your PATH, use `bawk`. Running it without arguments star
 
 The first `pull 2b` reads about **1.19 GB** through `index.noshi.cc` and writes one **1.27 GB** GGUF. Watch the fragment counter, progress bar and time estimate. Temporary failures retry automatically. Press Ctrl+C to pause, then repeat the command to resume. The CLI checks each saved frame and verifies the complete model before activating it.
 
-![BAWK showing verified Litecoin fragments and an estimated time remaining](../recording/BAWK-pull.png)
+[![BAWK showing verified Litecoin fragments and an estimated time remaining](https://raw.githubusercontent.com/noshilabs/bawk-cli/refs/heads/main/recording/BAWK-pull.png)](../recording/BAWK-pull.png)
 
 [See the retry countdown and repair test](../PREVIEW.md#retry-and-repair-test).
 
